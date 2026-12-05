@@ -115,3 +115,9 @@
   line-height: 18px;
   font-weight: 700;
 }
+
+.detalhe {
+  color: var(--color-muted);
+  font-size: 12px;
+  line-height: 16px;
+}

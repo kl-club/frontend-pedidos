@@ -8,6 +8,9 @@ export function CarrinhoProvider({ children }) {
   const [itens, setItens] = useState([]);
   // Recompensas trocadas por pontos: [{ recompensa, quantidade }]. Saem de graça e gastam pontos.
   const [recompensas, setRecompensas] = useState([]);
+  // Combos: [{ combo, quantidade }], com o preço e os pontos definidos pelo admin.
+  const [combos, setCombos] = useState([]);
+  const [idsCombosIndisponiveis, setIdsCombosIndisponiveis] = useState([]);
   const [observacao, setObservacao] = useState('');
   // Itens que a API recusou no último pedido (indisponíveis ou inexistentes).
   // Ficam marcados até serem removidos, mesmo que a pessoa saia do carrinho.
@@ -16,8 +19,40 @@ export function CarrinhoProvider({ children }) {
   const [aviso, setAviso] = useState(null);
 
   // Após mudar os itens: sem nenhum item marcado, a faixa some.
-  function aposMudarItens(idsRestantes) {
-    if (idsRestantes.length === 0) setAviso(null);
+  function aposMudarItens(idsRestantes, combosRestantes = idsCombosIndisponiveis) {
+    if (idsRestantes.length === 0 && combosRestantes.length === 0) setAviso(null);
+  }
+
+  function adicionarCombo(combo) {
+    setCombos(anterior => {
+      const existe = anterior.some(item => item.combo.idCombo === combo.idCombo);
+      if (!existe) return [...anterior, { combo, quantidade: 1 }];
+      return anterior.map(item =>
+        item.combo.idCombo === combo.idCombo ? { ...item, quantidade: item.quantidade + 1 } : item
+      );
+    });
+    aposMudarItens(idsIndisponiveis);
+  }
+
+  function diminuirCombo(idCombo) {
+    setCombos(anterior =>
+      anterior
+        .map(item => (item.combo.idCombo === idCombo ? { ...item, quantidade: item.quantidade - 1 } : item))
+        .filter(item => item.quantidade > 0)
+    );
+    aposMudarItens(idsIndisponiveis);
+  }
+
+  function removerCombo(idCombo) {
+    setCombos(anterior => anterior.filter(item => item.combo.idCombo !== idCombo));
+    const restantes = idsCombosIndisponiveis.filter(id => id !== idCombo);
+    setIdsCombosIndisponiveis(restantes);
+    aposMudarItens(idsIndisponiveis, restantes);
+  }
+
+  function marcarCombosIndisponiveis(ids, mensagem) {
+    setIdsCombosIndisponiveis(ids);
+    setAviso(mensagem);
   }
 
   function adicionar(produto) {
@@ -84,6 +119,8 @@ export function CarrinhoProvider({ children }) {
 
   function limpar() {
     setItens([]);
+    setCombos([]);
+    setIdsCombosIndisponiveis([]);
     setRecompensas([]);
     setObservacao('');
     setIdsIndisponiveis([]);
@@ -95,19 +132,24 @@ export function CarrinhoProvider({ children }) {
     setAviso(mensagem);
   }
 
-  const somaCentavos = itens.reduce(
+  // Combo e produto têm os mesmos campos de preço e pontos (`preco` e `pontuacao`).
+  const linhasPagas = [
+    ...itens,
+    ...combos.map(item => ({ produto: item.combo, quantidade: item.quantidade })),
+  ];
+  const somaCentavos = linhasPagas.reduce(
     (soma, item) => soma + Math.round(valorDoItem(item.produto, item.quantidade) * 100),
     0
   );
   const valorTotal = somaCentavos / 100;
-  const quantidadeItens = itens.reduce((soma, item) => soma + item.quantidade, 0);
+  const quantidadeItens = linhasPagas.reduce((soma, item) => soma + item.quantidade, 0);
   const quantidadeRecompensas = recompensas.reduce((soma, item) => soma + item.quantidade, 0);
   const quantidadeTotal = quantidadeItens + quantidadeRecompensas;
   const pontosGastos = recompensas.reduce(
     (soma, item) => soma + pontosDaRecompensa(item.recompensa) * item.quantidade,
     0
   );
-  const pontosTotal = itens.reduce(
+  const pontosTotal = linhasPagas.reduce(
     (soma, item) => soma + pontosDoProduto(item.produto) * item.quantidade,
     0
   );
@@ -116,6 +158,12 @@ export function CarrinhoProvider({ children }) {
     <CarrinhoContext.Provider
       value={{
         itens,
+        combos,
+        idsCombosIndisponiveis,
+        adicionarCombo,
+        diminuirCombo,
+        removerCombo,
+        marcarCombosIndisponiveis,
         recompensas,
         observacao,
         definirObservacao: setObservacao,

@@ -61,6 +61,12 @@ export function useMaquininhaViewModel() {
   }, [tentativa]);
 
   const itens = [
+    ...carrinho.combos.map(item => ({
+      idProduto: `combo-${item.combo.idCombo}`,
+      nome: item.combo.nome,
+      quantidade: item.quantidade,
+      valorTotal: valorDoItem(item.combo, item.quantidade),
+    })),
     ...carrinho.itens.map(item => ({
       idProduto: item.produto.idProduto,
       nome: item.produto.nome,

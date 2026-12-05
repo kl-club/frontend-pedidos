@@ -29,6 +29,7 @@ export function ResumoPedido({
               <span className={styles.nome}>
                 {item.nome}
                 {item.recompensa && ' (resgate)'}
+                {item.detalhe && <small className={styles.detalhe}>{item.detalhe}</small>}
               </span>
               <span className={styles.valor}>
                 {item.recompensa ? 'Grátis' : formatarMoeda(item.valorTotal)}

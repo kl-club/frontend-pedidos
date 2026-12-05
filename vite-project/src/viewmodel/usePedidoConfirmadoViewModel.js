@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { STATUS_PEDIDO } from '../model/constants/pedidos.js';
+import { composicaoDoCombo } from '../model/entities/combo.js';
 import { rotuloPagamentoTotem } from '../model/entities/pedido.js';
 import { useCheckout } from './contexts/CheckoutContext.jsx';
 
@@ -51,7 +52,18 @@ export function usePedidoConfirmadoViewModel() {
     };
   }, [pedido]);
 
-  const quantidadeItens = (pedido?.itens ?? []).reduce((soma, item) => soma + item.quantidade, 0);
+  // Os combos entram no resumo antes dos itens avulsos, com a composição embaixo do nome.
+  const itens = [
+    ...(pedido?.combos ?? []).map(combo => ({
+      idProduto: `combo-${combo.idCombo}`,
+      nome: combo.nome,
+      detalhe: composicaoDoCombo(combo),
+      quantidade: combo.quantidade,
+      valorTotal: combo.valorTotal,
+    })),
+    ...(pedido?.itens ?? []),
+  ];
+  const quantidadeItens = itens.reduce((soma, item) => soma + item.quantidade, 0);
   // Pedido em DINHEIRO nasce PENDENTE: ainda falta pagar no balcão.
   const pagarNoBalcao = pedido?.statusPedido === STATUS_PEDIDO.PENDENTE;
   const rotuloForma = rotuloPagamentoTotem(pedido?.formaPagamento);
@@ -59,6 +71,7 @@ export function usePedidoConfirmadoViewModel() {
 
   return {
     pedido,
+    itens,
     quantidadeItens,
     pagarNoBalcao,
     rotuloTotal: rotuloForma ? `${prefixoTotal} (${rotuloForma})` : prefixoTotal,

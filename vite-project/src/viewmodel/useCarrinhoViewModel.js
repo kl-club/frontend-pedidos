@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router-dom';
+import { composicaoDoCombo } from '../model/entities/combo.js';
 import { useCarrinho } from './contexts/CarrinhoContext.jsx';
 import { useCheckout } from './contexts/CheckoutContext.jsx';
 
@@ -8,7 +9,8 @@ export function useCarrinhoViewModel() {
   const { cliente } = useCheckout();
   const mostrarPontos = Boolean(cliente);
 
-  const temIndisponiveis = carrinho.idsIndisponiveis.length > 0;
+  const temIndisponiveis =
+    carrinho.idsIndisponiveis.length > 0 || carrinho.idsCombosIndisponiveis.length > 0;
 
   // A faixa de erro some ao sair do carrinho; as marcas dos itens continuam.
   function sair(destino) {
@@ -21,6 +23,16 @@ export function useCarrinhoViewModel() {
       ...item,
       indisponivel: carrinho.idsIndisponiveis.includes(item.produto.idProduto),
     })),
+    combos: carrinho.combos.map(item => ({
+      produto: item.combo,
+      quantidade: item.quantidade,
+      idCombo: item.combo.idCombo,
+      composicao: composicaoDoCombo(item.combo),
+      indisponivel: carrinho.idsCombosIndisponiveis.includes(item.combo.idCombo),
+    })),
+    aumentarCombo: carrinho.adicionarCombo,
+    diminuirCombo: carrinho.diminuirCombo,
+    removerCombo: carrinho.removerCombo,
     recompensas: carrinho.recompensas.map(item => ({
       produto: item.recompensa.produto,
       quantidade: item.quantidade,
