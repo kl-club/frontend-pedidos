@@ -7,9 +7,11 @@ import { ImagemProduto } from '../ImagemProduto/ImagemProduto.jsx';
 import styles from './ItemCarrinho.module.css';
 
 // Item recusado pela API (`indisponivel`): fica destacado e só pode ser removido.
+// Recompensa trocada por pontos (`resgatePontos` = pontos gastos no item): sai de graça.
 export function ItemCarrinho({
   item,
   indisponivel = false,
+  resgatePontos = null,
   mostrarPontos = true,
   aoAumentar,
   aoDiminuir,
@@ -29,12 +31,19 @@ export function ItemCarrinho({
         <strong className={styles.nome}>{produto.nome}</strong>
         {indisponivel ? (
           <span className={styles.aviso}>Indisponível</span>
+        ) : resgatePontos !== null ? (
+          <span className={styles.resgate}>
+            <Icone nome="redeem" />
+            Troca por {resgatePontos} pts
+          </span>
         ) : (
           mostrarPontos && <ChipPontos pontos={pontosDoProduto(produto) * quantidade} />
         )}
       </div>
 
-      <span className={styles.valor}>{formatarMoeda(valorDoItem(produto, quantidade))}</span>
+      <span className={styles.valor}>
+        {resgatePontos !== null ? 'Grátis' : formatarMoeda(valorDoItem(produto, quantidade))}
+      </span>
 
       <div className={styles.quantidade}>
         <button

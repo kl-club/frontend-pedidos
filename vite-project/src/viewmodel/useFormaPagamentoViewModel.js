@@ -10,7 +10,7 @@ const FORMAS = FORMAS_PAGAMENTO_TOTEM.map(id => ({ id, rotulo: rotuloPagamentoTo
 
 export function useFormaPagamentoViewModel() {
   const navigate = useNavigate();
-  const { itens, valorTotal, pontosTotal } = useCarrinho();
+  const { quantidadeTotal, valorTotal, pontosTotal, aviso } = useCarrinho();
   const { cliente, definirFormaPagamento, pedido } = useCheckout();
   const confirmarPedido = useConfirmarPedido();
 
@@ -21,7 +21,9 @@ export function useFormaPagamentoViewModel() {
   // Depois do pedido em Dinheiro, o carrinho é limpo antes de a navegação para a
   // confirmação terminar (o React Router navega numa transição). Com o pedido já
   // concluído, o carrinho vazio não pode mandar de volta para o cardápio.
-  const semItens = itens.length === 0 && !pedido;
+  // Com um aviso pendente, o carrinho esvaziou porque a API recusou as recompensas: o fluxo
+  // segue para a tela que mostra o aviso, em vez de cair no cardápio.
+  const semItens = quantidadeTotal === 0 && !pedido && !aviso;
 
   useEffect(() => {
     if (semItens) navigate('/totem/cardapio', { replace: true });

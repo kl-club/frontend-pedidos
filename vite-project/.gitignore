@@ -24,8 +24,6 @@ dist-ssr
 *.sln
 *.sw?
 
-# Mock local (gerado a partir de db.example.json)
-db.json
 
 # Instruções para agentes (só local)
 AGENTS.md

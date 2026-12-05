@@ -26,8 +26,13 @@ export function ResumoPedido({
           {itens.map((item, indice) => (
             <li key={item.idProduto ?? indice}>
               <span className={styles.qtd}>{item.quantidade}x</span>
-              <span className={styles.nome}>{item.nome}</span>
-              <span className={styles.valor}>{formatarMoeda(item.valorTotal)}</span>
+              <span className={styles.nome}>
+                {item.nome}
+                {item.recompensa && ' (resgate)'}
+              </span>
+              <span className={styles.valor}>
+                {item.recompensa ? 'Grátis' : formatarMoeda(item.valorTotal)}
+              </span>
             </li>
           ))}
         </ul>

@@ -105,3 +105,13 @@
   line-height: 18px;
   font-weight: 700;
 }
+
+.resgate {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--color-primary);
+  font-size: 12px;
+  line-height: 18px;
+  font-weight: 700;
+}

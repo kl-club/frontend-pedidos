@@ -43,6 +43,27 @@ export function CarrinhoPage() {
               ))}
             </ul>
           )}
+
+          {vm.recompensas.length > 0 && (
+            <>
+              <h2 className={styles.tituloResgates}>
+                <Icone nome="redeem" />
+                Resgatados com pontos
+              </h2>
+              <ul aria-label="Recompensas resgatadas">
+                {vm.recompensas.map(item => (
+                  <ItemCarrinho
+                    key={item.idRecompensa}
+                    item={item}
+                    resgatePontos={item.pontos}
+                    aoAumentar={() => vm.aumentarRecompensa(item.recompensa)}
+                    aoDiminuir={() => vm.diminuirRecompensa(item.idRecompensa)}
+                    aoRemover={() => vm.removerRecompensa(item.idRecompensa)}
+                  />
+                ))}
+              </ul>
+            </>
+          )}
         </div>
 
         <label className={styles.observacao}>
@@ -88,6 +109,13 @@ export function CarrinhoPage() {
             </span>
             <span>{formatarMoeda(vm.valorTotal)}</span>
           </div>
+
+          {vm.pontosGastos > 0 && (
+            <div className={`${styles.linha} ${styles.linhaResgate}`}>
+              <span>Pontos usados</span>
+              <span>-{vm.pontosGastos} pts</span>
+            </div>
+          )}
 
           <hr />
 

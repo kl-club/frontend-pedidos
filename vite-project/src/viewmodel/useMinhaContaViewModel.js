@@ -26,7 +26,7 @@ function situacaoDosPontos(status) {
 
 function paraExibicao(pedido) {
   const itens = (pedido.itens ?? []).map(item => ({
-    nome: item.produto?.nome ?? item.nome,
+    nome: (item.produto?.nome ?? item.nome) + (item.recompensa ? ' (resgate)' : ''),
     quantidade: item.quantidade,
   }));
   return {
@@ -39,6 +39,7 @@ function paraExibicao(pedido) {
     itens: formatarItens(itens),
     valorTotal: pedido.valorTotal,
     pontos: pedido.pontosGerados ?? 0,
+    pontosGastos: pedido.pontosGastos ?? 0,
     situacaoPontos: situacaoDosPontos(pedido.statusPedido),
   };
 }

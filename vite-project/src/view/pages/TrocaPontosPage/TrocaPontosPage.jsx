@@ -8,7 +8,16 @@ import { CategoriasMenu } from '../../components/CategoriasMenu/CategoriasMenu.j
 import { Icone } from '../../components/Icone/Icone.jsx';
 import styles from './TrocaPontosPage.module.css';
 
-function CartaoRecompensa({ recompensa, pontos, bloqueada }) {
+function rotuloDoBotao({ recompensa, identificado }) {
+  if (!identificado) return 'Identifique-se para resgatar';
+  if (recompensa.indisponivel) return 'Indisponível';
+  if (recompensa.semSaldo) return `Faltam pontos (${recompensa.pontosNecessarios} pts)`;
+  return `Resgatar (${recompensa.pontosNecessarios} pts)`;
+}
+
+function CartaoRecompensa({ recompensa, identificado, aoResgatar }) {
+  const { produto, pontosNecessarios: pontos, bloqueada, noCarrinho } = recompensa;
+
   return (
     <article className={bloqueada ? `${styles.cartao} ${styles.bloqueado}` : styles.cartao}>
       <div className={styles.midia}>
@@ -21,11 +30,17 @@ function CartaoRecompensa({ recompensa, pontos, bloqueada }) {
       </div>
 
       <div className={styles.corpoCartao}>
-        <h3>{recompensa.nome}</h3>
-        <p>{recompensa.descricao}</p>
-        <button type="button" className={styles.resgatar} disabled title="Resgate disponível em breve">
+        <h3>{produto.nome}</h3>
+        <p>{produto.descricao}</p>
+        {noCarrinho > 0 && (
+          <span className={styles.noCarrinho}>
+            <Icone nome="shopping_bag" />
+            {noCarrinho} no carrinho
+          </span>
+        )}
+        <button type="button" className={styles.resgatar} disabled={bloqueada} onClick={aoResgatar}>
           <Icone nome={bloqueada ? 'lock' : 'redeem'} />
-          {bloqueada ? `Faltam pontos (${pontos} pts)` : `Resgatar (${pontos} pts)`}
+          {rotuloDoBotao({ recompensa, identificado })}
         </button>
       </div>
     </article>
@@ -112,18 +127,52 @@ export function TrocaPontosPage() {
             )}
           </section>
 
-          <p className={styles.emBreve}>
-            <Icone nome="info" />
-            O resgate pelo totem será liberado em breve.
-          </p>
+          {vm.aviso && (
+            <p className={styles.aviso} role="alert">
+              <Icone nome="error" />
+              {vm.aviso}
+              <Botao variante="discreto" onClick={vm.fecharAviso}>
+                Entendi
+              </Botao>
+            </p>
+          )}
+
+          {vm.identificado && vm.pontosNoCarrinho > 0 && (
+            <p className={styles.aviso}>
+              <Icone nome="info" />
+              {vm.pontosNoCarrinho} pts já estão reservados no carrinho. Você ainda pode usar {vm.saldoDisponivel} pts.
+            </p>
+          )}
+
+          {vm.carregando && (
+            <p className={styles.aviso} role="status">
+              <Icone nome="sync" />
+              Carregando recompensas...
+            </p>
+          )}
+
+          {vm.erro && (
+            <p className={styles.aviso} role="alert">
+              <Icone nome="error" />
+              {vm.erro}
+              <Botao variante="discreto" onClick={vm.recarregar}>
+                Tentar novamente
+              </Botao>
+            </p>
+          )}
+
+          {vm.semRecompensas && (
+            <p className={styles.aviso} role="status">
+              <Icone nome="info" />
+              Nenhuma recompensa disponível no momento.
+            </p>
+          )}
 
           {vm.faixas.map(faixa => (
             <section key={faixa.pontos} className={styles.faixa}>
               <div className={styles.tituloFaixa}>
                 <span className={styles.marcador}>{faixa.pontos}p</span>
-                <h2>
-                  Até {faixa.pontos} Pontos • {faixa.titulo}
-                </h2>
+                <h2>Até {faixa.pontos} Pontos</h2>
                 {faixa.bloqueada && <span className={styles.bloqueio}>(Bloqueado)</span>}
                 <span className={styles.custoFaixa}>
                   <Icone nome="stars" preenchido />
@@ -134,10 +183,10 @@ export function TrocaPontosPage() {
               <div className={styles.grade}>
                 {faixa.recompensas.map(recompensa => (
                   <CartaoRecompensa
-                    key={recompensa.id}
+                    key={recompensa.idRecompensa}
                     recompensa={recompensa}
-                    pontos={faixa.pontos}
-                    bloqueada={faixa.bloqueada}
+                    identificado={vm.identificado}
+                    aoResgatar={() => vm.resgatar(recompensa)}
                   />
                 ))}
               </div>

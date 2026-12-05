@@ -198,3 +198,18 @@
   margin-top: auto;
   letter-spacing: 0.02em;
 }
+
+.tituloResgates {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 16px 0 4px;
+  color: var(--color-muted);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.linhaResgate {
+  color: var(--color-primary);
+  font-weight: 700;
+}

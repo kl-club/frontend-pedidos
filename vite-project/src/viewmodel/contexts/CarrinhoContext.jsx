@@ -1,10 +1,13 @@
 import { createContext, useContext, useState } from 'react';
+import { pontosDaRecompensa } from '../../model/entities/recompensa.js';
 import { pontosDoProduto, valorDoItem } from '../../model/entities/produto.js';
 
 const CarrinhoContext = createContext(null);
 
 export function CarrinhoProvider({ children }) {
   const [itens, setItens] = useState([]);
+  // Recompensas trocadas por pontos: [{ recompensa, quantidade }]. Saem de graça e gastam pontos.
+  const [recompensas, setRecompensas] = useState([]);
   const [observacao, setObservacao] = useState('');
   // Itens que a API recusou no último pedido (indisponíveis ou inexistentes).
   // Ficam marcados até serem removidos, mesmo que a pessoa saia do carrinho.
@@ -48,8 +51,40 @@ export function CarrinhoProvider({ children }) {
     aposMudarItens(idsRestantes);
   }
 
+  function adicionarRecompensa(recompensa) {
+    setRecompensas(anterior => {
+      const existe = anterior.some(item => item.recompensa.idRecompensa === recompensa.idRecompensa);
+      if (!existe) return [...anterior, { recompensa, quantidade: 1 }];
+      return anterior.map(item =>
+        item.recompensa.idRecompensa === recompensa.idRecompensa
+          ? { ...item, quantidade: item.quantidade + 1 }
+          : item
+      );
+    });
+  }
+
+  function diminuirRecompensa(idRecompensa) {
+    setRecompensas(anterior =>
+      anterior
+        .map(item =>
+          item.recompensa.idRecompensa === idRecompensa ? { ...item, quantidade: item.quantidade - 1 } : item
+        )
+        .filter(item => item.quantidade > 0)
+    );
+  }
+
+  function removerRecompensa(idRecompensa) {
+    setRecompensas(anterior => anterior.filter(item => item.recompensa.idRecompensa !== idRecompensa));
+  }
+
+  // Depois de a API recusar uma recompensa: fica só o que ainda pode ser trocado.
+  function manterRecompensas(idsValidos) {
+    setRecompensas(anterior => anterior.filter(item => idsValidos.includes(item.recompensa.idRecompensa)));
+  }
+
   function limpar() {
     setItens([]);
+    setRecompensas([]);
     setObservacao('');
     setIdsIndisponiveis([]);
     setAviso(null);
@@ -65,7 +100,13 @@ export function CarrinhoProvider({ children }) {
     0
   );
   const valorTotal = somaCentavos / 100;
-  const quantidadeTotal = itens.reduce((soma, item) => soma + item.quantidade, 0);
+  const quantidadeItens = itens.reduce((soma, item) => soma + item.quantidade, 0);
+  const quantidadeRecompensas = recompensas.reduce((soma, item) => soma + item.quantidade, 0);
+  const quantidadeTotal = quantidadeItens + quantidadeRecompensas;
+  const pontosGastos = recompensas.reduce(
+    (soma, item) => soma + pontosDaRecompensa(item.recompensa) * item.quantidade,
+    0
+  );
   const pontosTotal = itens.reduce(
     (soma, item) => soma + pontosDoProduto(item.produto) * item.quantidade,
     0
@@ -75,18 +116,27 @@ export function CarrinhoProvider({ children }) {
     <CarrinhoContext.Provider
       value={{
         itens,
+        recompensas,
         observacao,
         definirObservacao: setObservacao,
         valorTotal,
+        quantidadeItens,
+        quantidadeRecompensas,
         quantidadeTotal,
+        pontosGastos,
         pontosTotal,
         idsIndisponiveis,
         aviso,
         fecharAviso: () => setAviso(null),
+        avisar: setAviso,
         marcarIndisponiveis,
         adicionar,
         diminuir,
         remover,
+        adicionarRecompensa,
+        diminuirRecompensa,
+        removerRecompensa,
+        manterRecompensas,
         limpar,
       }}
     >

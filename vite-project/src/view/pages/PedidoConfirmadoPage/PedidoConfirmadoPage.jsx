@@ -35,6 +35,19 @@ export function PedidoConfirmadoPage() {
             </div>
           )}
 
+          {vm.pontosGastos > 0 && (
+            <div className={styles.clube}>
+              <span className={styles.iconeClube}>
+                <Icone nome="redeem" preenchido />
+              </span>
+              <div className={styles.textoClube}>
+                <span className={styles.marca}>KL CLUBE</span>
+                <strong>-{vm.pontosGastos} pontos usados</strong>
+                <span>Sua troca de recompensas foi registrada neste pedido.</span>
+              </div>
+            </div>
+          )}
+
           {vm.pontos > 0 && (
             <div className={styles.clube}>
               <span className={styles.iconeClube}>
