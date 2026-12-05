@@ -63,6 +63,7 @@ export function usePedidoConfirmadoViewModel() {
     pagarNoBalcao,
     rotuloTotal: rotuloForma ? `${prefixoTotal} (${rotuloForma})` : prefixoTotal,
     pontos: pontosDoPedido,
+    pontosGastos: pedido?.pontosGastos ?? 0,
     imprimindo,
     imprimir,
     novoPedido,

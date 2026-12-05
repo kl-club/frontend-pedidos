@@ -26,6 +26,17 @@ function PontosDoPedido({ pontos, situacao }) {
   );
 }
 
+// Pontos gastos em recompensas: voltam ao saldo se o pedido for cancelado.
+function PontosGastosDoPedido({ pontos, situacao }) {
+  if (!(pontos > 0)) return null;
+  const classe = situacao === 'cancelado' ? `${styles.pontos} ${styles.pontosCancelados}` : styles.pontos;
+  return (
+    <span className={classe}>
+      -{pontos} pts{situacao === 'cancelado' && ' devolvidos'}
+    </span>
+  );
+}
+
 function Historico({ vm }) {
   if (vm.status === 'loading') return <p className={styles.mensagem}>Carregando seus pedidos...</p>;
 
@@ -67,6 +78,7 @@ function Historico({ vm }) {
               {pedido.formaPagamento} · {pedido.modalidade}
             </span>
             <PontosDoPedido pontos={pedido.pontos} situacao={pedido.situacaoPontos} />
+            <PontosGastosDoPedido pontos={pedido.pontosGastos} situacao={pedido.situacaoPontos} />
             <strong className={styles.valor}>{formatarMoeda(pedido.valorTotal)}</strong>
           </div>
         </li>

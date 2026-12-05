@@ -21,7 +21,7 @@ export function useMaquininhaViewModel() {
 
   // Depende só de `tentativa` de propósito: incluir o carrinho faria cobrar de novo.
   useEffect(() => {
-    if (!formaPagamento || carrinho.itens.length === 0) {
+    if (!formaPagamento || carrinho.quantidadeTotal === 0) {
       navigate('/totem/cardapio', { replace: true });
       return;
     }
@@ -60,12 +60,21 @@ export function useMaquininhaViewModel() {
     };
   }, [tentativa]);
 
-  const itens = carrinho.itens.map(item => ({
-    idProduto: item.produto.idProduto,
-    nome: item.produto.nome,
-    quantidade: item.quantidade,
-    valorTotal: valorDoItem(item.produto, item.quantidade),
-  }));
+  const itens = [
+    ...carrinho.itens.map(item => ({
+      idProduto: item.produto.idProduto,
+      nome: item.produto.nome,
+      quantidade: item.quantidade,
+      valorTotal: valorDoItem(item.produto, item.quantidade),
+    })),
+    // Recompensas trocadas por pontos saem de graça.
+    ...carrinho.recompensas.map(item => ({
+      idProduto: `recompensa-${item.recompensa.idRecompensa}`,
+      nome: `${item.recompensa.produto.nome} (resgate)`,
+      quantidade: item.quantidade,
+      valorTotal: 0,
+    })),
+  ];
 
   return {
     etapa,

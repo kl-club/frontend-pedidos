@@ -1,9 +1,16 @@
 import { useNavigate } from 'react-router-dom';
 import { ehSemConexao, MENSAGEM_SEM_CONEXAO } from '../model/api/httpClient.js';
-import { CODIGOS_ERRO_ITEM } from '../model/constants/pedidos.js';
+import {
+  CODIGO_PONTOS_INSUFICIENTES,
+  CODIGOS_ERRO_ITEM,
+  CODIGOS_ERRO_RECOMPENSA,
+} from '../model/constants/pedidos.js';
 import { estaDisponivel } from '../model/entities/produto.js';
+import { estaResgatavel } from '../model/entities/recompensa.js';
 import { listarTodosProdutos } from '../model/services/cardapioService.js';
+import { consultarPontos } from '../model/services/clienteService.js';
 import { criar } from '../model/services/pedidoService.js';
+import { listarRecompensasAtivas } from '../model/services/recompensaService.js';
 import { useCarrinho } from './contexts/CarrinhoContext.jsx';
 import { useCheckout } from './contexts/CheckoutContext.jsx';
 
@@ -21,7 +28,7 @@ export const MENSAGEM_VARIOS_INDISPONIVEIS =
 export function useConfirmarPedido() {
   const navigate = useNavigate();
   const carrinho = useCarrinho();
-  const { cliente, modalidade, concluir } = useCheckout();
+  const { cliente, identificar, modalidade, concluir } = useCheckout();
 
   // A API informa só o primeiro produto recusado, no texto. Para marcar todos, o
   // front consulta os produtos de novo e compara com o carrinho.
@@ -40,6 +47,36 @@ export function useConfirmarPedido() {
     carrinho.marcarIndisponiveis(ids, mensagem);
   }
 
+  // A API recusou uma recompensa (inativa, produto indisponível ou inexistente): o front consulta
+  // as recompensas de novo e deixa no carrinho só as que ainda podem ser trocadas.
+  // Retorna true quando o carrinho ficou vazio (só havia recompensas recusadas).
+  async function descartarRecompensasRecusadas(mensagemDaApi) {
+    let restantes = carrinho.recompensas.length;
+    try {
+      const atuais = await listarRecompensasAtivas();
+      const idsValidos = atuais.filter(estaResgatavel).map(recompensa => recompensa.idRecompensa);
+      carrinho.manterRecompensas(idsValidos);
+      restantes = carrinho.recompensas.filter(item =>
+        idsValidos.includes(item.recompensa.idRecompensa)
+      ).length;
+    } catch {
+      // Sem a reconsulta, o carrinho fica como está e a faixa mostra a mensagem da API.
+    }
+    carrinho.avisar(mensagemDaApi);
+    return carrinho.itens.length === 0 && restantes === 0;
+  }
+
+  // O pedido gastou pontos ou o saldo mudou fora do totem: busca o saldo real da API.
+  async function atualizarSaldo() {
+    if (!cliente?.idUsuario) return;
+    try {
+      const pontos = await consultarPontos(cliente.idUsuario);
+      identificar(atual => (atual ? { ...atual, pontos } : atual));
+    } catch {
+      // O saldo é recarregado ao abrir Minha Conta ou Trocar Pontos.
+    }
+  }
+
   async function confirmar(formaPagamento) {
     try {
       const pedido = await criar({
@@ -48,15 +85,29 @@ export function useConfirmarPedido() {
         formaPagamento,
         observacoes: carrinho.observacao,
         itens: carrinho.itens,
+        recompensas: carrinho.recompensas,
       });
       const pontos = cliente ? (pedido.pontosGerados ?? carrinho.pontosTotal) : 0;
       concluir(pedido, pontos);
       navigate('/totem/confirmado', { replace: true });
       carrinho.limpar();
+      if (pedido.pontosGastos > 0) await atualizarSaldo();
       return null;
     } catch (erro) {
       if (CODIGOS_ERRO_ITEM.includes(erro?.codigo)) {
         await marcarItensRecusados(erro.message);
+        navigate('/totem/carrinho', { replace: true });
+        return null;
+      }
+      if (CODIGOS_ERRO_RECOMPENSA.includes(erro?.codigo)) {
+        const carrinhoVazio = await descartarRecompensasRecusadas(erro.message);
+        // Sem nada no carrinho, a tela de pagamento não deixa ficar: o aviso aparece em Trocar Pontos.
+        navigate(carrinhoVazio ? '/totem/recompensas' : '/totem/carrinho', { replace: true });
+        return null;
+      }
+      if (erro?.codigo === CODIGO_PONTOS_INSUFICIENTES) {
+        await atualizarSaldo();
+        carrinho.avisar(erro.message);
         navigate('/totem/carrinho', { replace: true });
         return null;
       }

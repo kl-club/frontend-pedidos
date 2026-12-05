@@ -58,3 +58,7 @@ export const ROTULOS_STATUS = {
 
 // Erros do POST /pedidos causados por um item do carrinho.
 export const CODIGOS_ERRO_ITEM = ['PRODUTO_INDISPONIVEL', 'PRODUTO_NAO_ENCONTRADO'];
+
+// Erros do POST /pedidos causados por uma recompensa trocada por pontos.
+export const CODIGOS_ERRO_RECOMPENSA = ['RECOMPENSA_INDISPONIVEL', 'RECOMPENSA_NAO_ENCONTRADA'];
+export const CODIGO_PONTOS_INSUFICIENTES = 'PONTOS_INSUFICIENTES';

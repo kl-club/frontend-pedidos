@@ -2,11 +2,12 @@ import { httpClient } from '../api/httpClient.js';
 import { MODALIDADE_TOTEM } from '../constants/pedidos.js';
 
 /**
- * POST /pedidos. Envia só os itens (idProduto e quantidade) e os dados do pedido:
- * preço, total, pontos, status e data são calculados pela API.
- * Sem idUsuario, o pedido não gera pontos.
+ * POST /pedidos. Envia só os itens (idProduto e quantidade), as recompensas trocadas por
+ * pontos (idRecompensa e quantidade) e os dados do pedido: preço, total, pontos, pontos
+ * gastos, status e data são calculados pela API. Sem idUsuario, o pedido não gera pontos
+ * e não pode ter recompensas.
  */
-export async function criar({ idUsuario, modalidade, formaPagamento, observacoes, itens }) {
+export async function criar({ idUsuario, modalidade, formaPagamento, observacoes, itens, recompensas = [] }) {
   const corpo = {
     idUsuario: idUsuario ?? null,
     modalidade: modalidade ?? MODALIDADE_TOTEM,
@@ -14,6 +15,10 @@ export async function criar({ idUsuario, modalidade, formaPagamento, observacoes
     observacoes: observacoes?.trim() || null,
     itens: itens.map(item => ({
       idProduto: item.produto.idProduto,
+      quantidade: item.quantidade,
+    })),
+    recompensas: recompensas.map(item => ({
+      idRecompensa: item.recompensa.idRecompensa,
       quantidade: item.quantidade,
     })),
   };

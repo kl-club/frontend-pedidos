@@ -205,9 +205,20 @@
   letter-spacing: 0;
 }
 
-.emBreve {
+.noCarrinho {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  color: var(--color-primary);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.aviso {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
   margin-top: -8px;
   color: var(--color-muted);
