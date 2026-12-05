@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { ehSemConexao, MENSAGEM_SEM_CONEXAO } from '../model/api/httpClient.js';
 import { STATUS_PEDIDO } from '../model/constants/pedidos.js';
 import { iniciais, ocultarCpf, ocultarTelefone } from '../model/entities/cliente.js';
+import { composicaoDoCombo } from '../model/entities/combo.js';
 import {
   formatarDataHora,
   formatarItens,
@@ -25,10 +26,16 @@ function situacaoDosPontos(status) {
 }
 
 function paraExibicao(pedido) {
-  const itens = (pedido.itens ?? []).map(item => ({
-    nome: (item.produto?.nome ?? item.nome) + (item.recompensa ? ' (resgate)' : ''),
-    quantidade: item.quantidade,
-  }));
+  const itens = [
+    ...(pedido.combos ?? []).map(combo => ({
+      nome: `${combo.nome} (${composicaoDoCombo(combo)})`,
+      quantidade: combo.quantidade,
+    })),
+    ...(pedido.itens ?? []).map(item => ({
+      nome: (item.produto?.nome ?? item.nome) + (item.recompensa ? ' (resgate)' : ''),
+      quantidade: item.quantidade,
+    })),
+  ];
   return {
     id: pedido.idPedido,
     data: formatarDataHora(pedido.dataHora),

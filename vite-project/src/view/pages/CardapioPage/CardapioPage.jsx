@@ -5,6 +5,7 @@ import { Botao } from '../../components/Botao/Botao.jsx';
 import { BotaoConta } from '../../components/BotaoConta/BotaoConta.jsx';
 import { CabecalhoTotem } from '../../components/CabecalhoTotem/CabecalhoTotem.jsx';
 import { CategoriasMenu } from '../../components/CategoriasMenu/CategoriasMenu.jsx';
+import { ComboCard } from '../../components/ComboCard/ComboCard.jsx';
 import { Icone } from '../../components/Icone/Icone.jsx';
 import { ProdutoCard } from '../../components/ProdutoCard/ProdutoCard.jsx';
 import styles from './CardapioPage.module.css';
@@ -32,14 +33,23 @@ export function CardapioPage() {
     if (vm.produtos.data.length === 0) {
       return <p className={styles.mensagem}>Nenhum item encontrado.</p>;
     }
-    return vm.produtos.data.map(produto => (
-      <ProdutoCard
-        key={produto.idProduto}
-        produto={produto}
-        aoAdicionar={() => vm.adicionarAoCarrinho(produto)}
-        mostrarPontos={vm.mostrarPontos}
-      />
-    ));
+    return vm.produtos.data.map(({ tipo, chave, dados }) =>
+      tipo === 'combo' ? (
+        <ComboCard
+          key={chave}
+          combo={dados}
+          aoAdicionar={() => vm.adicionarComboAoCarrinho(dados)}
+          mostrarPontos={vm.mostrarPontos}
+        />
+      ) : (
+        <ProdutoCard
+          key={chave}
+          produto={dados}
+          aoAdicionar={() => vm.adicionarAoCarrinho(dados)}
+          mostrarPontos={vm.mostrarPontos}
+        />
+      )
+    );
   }
 
   return (

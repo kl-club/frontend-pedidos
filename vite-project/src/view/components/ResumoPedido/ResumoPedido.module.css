@@ -106,3 +106,9 @@
   line-height: 32px;
   font-weight: 800;
 }
+
+.detalhe {
+  display: block;
+  color: var(--color-muted);
+  font-size: 12px;
+}

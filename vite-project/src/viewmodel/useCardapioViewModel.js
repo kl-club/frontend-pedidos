@@ -5,6 +5,9 @@ import {
   listarCategoriasAtivas,
   listarProdutosDoCardapio,
 } from '../model/services/cardapioService.js';
+import { comboDisponivel } from '../model/entities/combo.js';
+import { estaDisponivel } from '../model/entities/produto.js';
+import { listarCombosDoCardapio } from '../model/services/comboService.js';
 import { useCarrinho } from './contexts/CarrinhoContext.jsx';
 import { useCheckout } from './contexts/CheckoutContext.jsx';
 
@@ -45,9 +48,26 @@ export function useCardapioViewModel() {
   useEffect(() => {
     let cancelado = false;
 
-    listarProdutosDoCardapio(categoriaSelecionadaId)
-      .then(dados => {
-        if (!cancelado) setProdutos({ status: 'success', data: dados, error: null });
+    // Combos antes dos produtos; os indisponíveis (de qualquer um dos dois) ficam no fim.
+    Promise.all([
+      listarProdutosDoCardapio(categoriaSelecionadaId),
+      listarCombosDoCardapio(categoriaSelecionadaId),
+    ])
+      .then(([listaProdutos, listaCombos]) => {
+        if (cancelado) return;
+        const combos = listaCombos.map(combo => ({ tipo: 'combo', chave: `combo-${combo.idCombo}`, dados: combo }));
+        const avulsos = listaProdutos.map(produto => ({
+          tipo: 'produto',
+          chave: `produto-${produto.idProduto}`,
+          dados: produto,
+        }));
+        const dados = [
+          ...combos.filter(item => comboDisponivel(item.dados)),
+          ...avulsos.filter(item => estaDisponivel(item.dados)),
+          ...avulsos.filter(item => !estaDisponivel(item.dados)),
+          ...combos.filter(item => !comboDisponivel(item.dados)),
+        ];
+        setProdutos({ status: 'success', data: dados, error: null });
       })
       .catch(erro => {
         if (!cancelado) setProdutos({ status: 'error', data: [], error: mensagemDeErro(erro) });
@@ -80,8 +100,8 @@ export function useCardapioViewModel() {
   }
 
   const textoBusca = busca.trim().toLowerCase();
-  const produtosFiltrados = produtos.data.filter(produto =>
-    (produto.nome ?? '').toLowerCase().includes(textoBusca)
+  const produtosFiltrados = produtos.data.filter(item =>
+    (item.dados.nome ?? '').toLowerCase().includes(textoBusca)
   );
 
   return {
@@ -92,6 +112,7 @@ export function useCardapioViewModel() {
     busca,
     definirBusca: setBusca,
     adicionarAoCarrinho: carrinho.adicionar,
+    adicionarComboAoCarrinho: carrinho.adicionarCombo,
     quantidadeNoCarrinho: carrinho.quantidadeTotal,
     valorTotalCarrinho: carrinho.valorTotal,
     modalidade,

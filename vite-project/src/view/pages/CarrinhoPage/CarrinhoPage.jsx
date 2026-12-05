@@ -30,6 +30,18 @@ export function CarrinhoPage() {
             <p className={styles.vazio}>Seu carrinho está vazio.</p>
           ) : (
             <ul aria-label="Itens do pedido">
+              {vm.combos.map(item => (
+                <ItemCarrinho
+                  key={`combo-${item.idCombo}`}
+                  item={item}
+                  detalhe={item.composicao}
+                  indisponivel={item.indisponivel}
+                  mostrarPontos={vm.mostrarPontos}
+                  aoAumentar={() => vm.aumentarCombo(item.produto)}
+                  aoDiminuir={() => vm.diminuirCombo(item.idCombo)}
+                  aoRemover={() => vm.removerCombo(item.idCombo)}
+                />
+              ))}
               {vm.itens.map(item => (
                 <ItemCarrinho
                   key={item.produto.idProduto}

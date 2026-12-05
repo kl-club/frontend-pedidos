@@ -64,12 +64,14 @@ Para subir junto com o backend e o MySQL, use o `docker-compose.yml` do reposit�
 | --- | --- |
 | Cardápio | `GET /categorias` (só as ativas aparecem) e `GET /produtos`, ou `GET /produtos?categoria={id}` ao trocar de categoria |
 | Identificação, cadastro e Minha Conta | `POST /usuarios/login`, `POST /usuarios`, `GET /usuarios/{id}/pontos`, `/resumo` e `/pedidos` |
+| Cardápio (combos) | `GET /combos?ativo=true`, com `categoria` ao filtrar |
 | Trocar pontos | `GET /recompensas?ativo=true` |
-| Pagamento e maquininha | `POST /pedidos` com `idUsuario` (se identificado), `modalidade`, `formaPagamento`, `observacoes`, `itens` (`idProduto` e `quantidade`) e `recompensas` (`idRecompensa` e `quantidade`) |
+| Pagamento e maquininha | `POST /pedidos` com `idUsuario` (se identificado), `modalidade`, `formaPagamento`, `observacoes`, `itens` (`idProduto` e `quantidade`), `combos` (`idCombo` e `quantidade`) e `recompensas` (`idRecompensa` e `quantidade`) |
 
 - O front não calcula preço, total, pontos nem status: tudo vem da API.
 - Formas de pagamento: Pix, Cartão de Crédito, Cartão de Débito, Voucher e Dinheiro. O Dinheiro não passa pela maquininha: o pedido nasce `PENDENTE` e é pago no balcão.
 - A maquininha é simulada: aprova a cobrança em 4 segundos.
 - O totem identifica o cliente pelo CPF. Só pedido com cliente gera pontos e pode trocar pontos por recompensas (grátis, no carrinho). O saldo mostrado é o da API: pontos ganhos menos gastos.
+- Combos aparecem no cardápio, antes dos produtos, com o selo "Combo" e a composição; o indisponível fica esmaecido no fim. Se ficar indisponível antes do pagamento, o totem volta ao carrinho com ele destacado.
 - Pedido só de recompensa (total R$ 0,00) nasce `PAGO` e segue o mesmo fluxo de pagamento.
 - Produto indisponível aparece esmaecido no cardápio. Se um item do carrinho ficar indisponível antes do pagamento, a API recusa o pedido, e o totem volta ao carrinho com os itens destacados.

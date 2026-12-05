@@ -73,7 +73,7 @@ export function PedidoConfirmadoPage() {
 
         <ResumoPedido
           className={styles.resumo}
-          itens={pedido.itens ?? []}
+          itens={vm.itens}
           valorTotal={pedido.valorTotal}
           rotuloTotal={vm.rotuloTotal}
           legendaTotal={`${vm.quantidadeItens} ${vm.quantidadeItens === 1 ? 'Item Selecionado' : 'Itens Selecionados'}`}

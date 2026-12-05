@@ -12,6 +12,7 @@ export function ItemCarrinho({
   item,
   indisponivel = false,
   resgatePontos = null,
+  detalhe = null,
   mostrarPontos = true,
   aoAumentar,
   aoDiminuir,
@@ -29,6 +30,7 @@ export function ItemCarrinho({
 
       <div className={styles.info}>
         <strong className={styles.nome}>{produto.nome}</strong>
+        {detalhe && <span className={styles.detalhe}>{detalhe}</span>}
         {indisponivel ? (
           <span className={styles.aviso}>Indisponível</span>
         ) : resgatePontos !== null ? (

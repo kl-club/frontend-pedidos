@@ -62,3 +62,6 @@ export const CODIGOS_ERRO_ITEM = ['PRODUTO_INDISPONIVEL', 'PRODUTO_NAO_ENCONTRAD
 // Erros do POST /pedidos causados por uma recompensa trocada por pontos.
 export const CODIGOS_ERRO_RECOMPENSA = ['RECOMPENSA_INDISPONIVEL', 'RECOMPENSA_NAO_ENCONTRADA'];
 export const CODIGO_PONTOS_INSUFICIENTES = 'PONTOS_INSUFICIENTES';
+
+// Erros do POST /pedidos causados por um combo do carrinho.
+export const CODIGOS_ERRO_COMBO = ['COMBO_INDISPONIVEL', 'COMBO_NAO_ENCONTRADO'];

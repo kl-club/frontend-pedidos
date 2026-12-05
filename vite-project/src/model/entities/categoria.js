@@ -15,6 +15,7 @@ const ICONES_POR_NOME = {
   'lanches naturais': 'lunch_dining',
   'especiais': 'star',
   'sobremesas': 'icecream',
+  'combos': 'fastfood',
 };
 
 export function iconeDaCategoria(nome) {

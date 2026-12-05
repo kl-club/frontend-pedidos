@@ -2,13 +2,16 @@ import { useNavigate } from 'react-router-dom';
 import { ehSemConexao, MENSAGEM_SEM_CONEXAO } from '../model/api/httpClient.js';
 import {
   CODIGO_PONTOS_INSUFICIENTES,
+  CODIGOS_ERRO_COMBO,
   CODIGOS_ERRO_ITEM,
   CODIGOS_ERRO_RECOMPENSA,
 } from '../model/constants/pedidos.js';
+import { comboDisponivel } from '../model/entities/combo.js';
 import { estaDisponivel } from '../model/entities/produto.js';
 import { estaResgatavel } from '../model/entities/recompensa.js';
 import { listarTodosProdutos } from '../model/services/cardapioService.js';
 import { consultarPontos } from '../model/services/clienteService.js';
+import { listarTodosCombos } from '../model/services/comboService.js';
 import { criar } from '../model/services/pedidoService.js';
 import { listarRecompensasAtivas } from '../model/services/recompensaService.js';
 import { useCarrinho } from './contexts/CarrinhoContext.jsx';
@@ -63,7 +66,7 @@ export function useConfirmarPedido() {
       // Sem a reconsulta, o carrinho fica como está e a faixa mostra a mensagem da API.
     }
     carrinho.avisar(mensagemDaApi);
-    return carrinho.itens.length === 0 && restantes === 0;
+    return carrinho.itens.length === 0 && carrinho.combos.length === 0 && restantes === 0;
   }
 
   // O pedido gastou pontos ou o saldo mudou fora do totem: busca o saldo real da API.
@@ -77,6 +80,21 @@ export function useConfirmarPedido() {
     }
   }
 
+  // Como nos produtos: a API informa só o primeiro combo recusado, então o front reconsulta.
+  async function marcarCombosRecusados(mensagemDaApi) {
+    let ids = [];
+    try {
+      const combos = await listarTodosCombos();
+      const porId = new Map(combos.map(combo => [combo.idCombo, combo]));
+      ids = carrinho.combos
+        .map(item => item.combo.idCombo)
+        .filter(id => !comboDisponivel(porId.get(id)));
+    } catch {
+      // Sem a reconsulta, nenhum combo é marcado: fica só a faixa com a mensagem da API.
+    }
+    carrinho.marcarCombosIndisponiveis(ids, mensagemDaApi);
+  }
+
   async function confirmar(formaPagamento) {
     try {
       const pedido = await criar({
@@ -85,6 +103,7 @@ export function useConfirmarPedido() {
         formaPagamento,
         observacoes: carrinho.observacao,
         itens: carrinho.itens,
+        combos: carrinho.combos,
         recompensas: carrinho.recompensas,
       });
       const pontos = cliente ? (pedido.pontosGerados ?? carrinho.pontosTotal) : 0;
@@ -96,6 +115,11 @@ export function useConfirmarPedido() {
     } catch (erro) {
       if (CODIGOS_ERRO_ITEM.includes(erro?.codigo)) {
         await marcarItensRecusados(erro.message);
+        navigate('/totem/carrinho', { replace: true });
+        return null;
+      }
+      if (CODIGOS_ERRO_COMBO.includes(erro?.codigo)) {
+        await marcarCombosRecusados(erro.message);
         navigate('/totem/carrinho', { replace: true });
         return null;
       }
