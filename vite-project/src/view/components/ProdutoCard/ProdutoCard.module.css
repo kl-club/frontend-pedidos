@@ -66,13 +66,20 @@
   line-height: 16px;
 }
 
+/* Em cards estreitos (totem vertical, ~1080 px), preço e botão não cabem lado a lado: o botão desce
+   para a linha de baixo, alinhado à direita, em vez de vazar da borda do card. */
 .rodape {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
   margin-top: auto;
   padding-top: 12px;
+}
+
+.rodape > :last-child {
+  margin-left: auto;
 }
 
 .preco {

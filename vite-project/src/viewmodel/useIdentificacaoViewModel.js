@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ehSemConexao, MENSAGEM_SEM_CONEXAO } from '../model/api/httpClient.js';
-import { mascararCpf, TAMANHO_CPF } from '../model/entities/cliente.js';
+import { cpfValido, mascararCpf, TAMANHO_CPF } from '../model/entities/cliente.js';
 import { consultarPontos, entrarPorCpf } from '../model/services/clienteService.js';
 import { useCheckout } from './contexts/CheckoutContext.jsx';
 import { useInatividade } from './useInatividade.js';
@@ -9,6 +9,7 @@ import { useInatividade } from './useInatividade.js';
 const TEMPO_INATIVIDADE_MS = 20000;
 const MENSAGEM_NAO_ENCONTRADO = 'CPF não cadastrado. Crie seu cadastro para começar a pontuar.';
 const MENSAGEM_ERRO = 'Não foi possível identificar você. Tente novamente.';
+const MENSAGEM_CPF_INVALIDO = 'CPF inválido. Confira os números digitados.';
 
 export function useIdentificacaoViewModel() {
   const navigate = useNavigate();
@@ -31,6 +32,11 @@ export function useIdentificacaoViewModel() {
 
   async function confirmar() {
     if (enviando || cpf.length !== TAMANHO_CPF) return;
+    // CPF com dígitos verificadores errados nem vai à API: não é "não cadastrado", é digitação errada.
+    if (!cpfValido(cpf)) {
+      setErro({ mensagem: MENSAGEM_CPF_INVALIDO });
+      return;
+    }
 
     setEnviando(true);
     try {
