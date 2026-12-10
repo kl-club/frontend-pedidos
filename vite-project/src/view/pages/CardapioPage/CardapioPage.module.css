@@ -113,17 +113,20 @@
   min-height: 0;
 }
 
+/* A lateral não rola: o menu de categorias rola por dentro e o "Trocar Pontos" fica fixo embaixo. */
 .lateral {
   display: flex;
   flex-direction: column;
   gap: 12px;
+  min-height: 0;
   padding: 16px;
-  overflow-y: auto;
+  overflow: hidden;
   background: var(--color-surface);
   border-right: 1px solid var(--color-border);
 }
 
 .trocarPontos {
+  flex-shrink: 0;
   margin-top: auto;
   padding: 12px;
   border: 1px solid var(--color-accent);

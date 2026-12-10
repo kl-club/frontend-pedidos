@@ -22,3 +22,8 @@ export function iconeDaCategoria(nome) {
   const chave = (nome ?? '').trim().toLowerCase();
   return ICONES_POR_NOME[chave] ?? ICONE_CATEGORIA_PADRAO;
 }
+
+/** A categoria "Combos" (sem diferenciar acento e maiúsculas) fica fixa no topo do menu do cardápio. */
+export function ehCategoriaDeCombos(nome) {
+  return (nome ?? '').normalize('NFD').replace(/\p{Diacritic}/gu, '').trim().toLowerCase() === 'combos';
+}
