@@ -1,6 +1,6 @@
 # frontend-pedidos
 
-Totem de autoatendimento do KL Club (Cardápio, Carrinho, Pagamento, Maquininha e Pedido confirmado), feito com **React 19 + Vite**. Consome a API do [backend](../backend) em `http://localhost:8080`.
+Totem de autoatendimento do KL Club, feito com **React 19 + Vite**: identificação por CPF (ou cadastro na hora, ou seguir sem cadastro), onde comer (no local ou para viagem), cardápio com produtos e combos, troca de pontos, carrinho, pagamento, maquininha simulada, pedido confirmado e Minha Conta. Consome a API do [backend](../backend) em `http://localhost:8080`.
 
 O código fica na pasta [`vite-project/`](vite-project/).
 
