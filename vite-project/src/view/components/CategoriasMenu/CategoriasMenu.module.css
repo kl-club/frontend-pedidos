@@ -3,8 +3,87 @@
   --verde-claro: #c4e8cf;
 
   display: flex;
+  flex: 1;
   flex-direction: column;
   gap: 2px;
+  min-height: 0;
+}
+
+/* "Todos" e "Combos": sempre à vista, separados da lista que rola por uma linha. */
+.fixas {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex-shrink: 0;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--color-border);
+}
+
+/* As demais categorias rolam dentro do menu; a tela do cardápio não desce. */
+.areaRolagem {
+  position: relative;
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.rolaveis {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  min-height: 0;
+  padding-top: 8px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none; /* as setas abaixo indicam a rolagem */
+}
+
+.rolaveis::-webkit-scrollbar {
+  display: none;
+}
+
+/* Esmaecido com seta na borda que ainda tem categorias: indica que a lista continua. */
+.sombraTopo,
+.sombraBase {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  height: 44px;
+  color: var(--color-primary);
+  font-size: 22px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.sombraTopo {
+  top: 0;
+  align-items: flex-start;
+  background: linear-gradient(to bottom, var(--color-surface) 35%, rgb(255 255 255 / 0%));
+}
+
+.sombraBase {
+  bottom: 0;
+  align-items: flex-end;
+  background: linear-gradient(to top, var(--color-surface) 35%, rgb(255 255 255 / 0%));
+}
+
+.visivel {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sombraTopo,
+  .sombraBase {
+    transition: none;
+  }
+}
+
+.rolaveis .item {
+  flex-shrink: 0;
 }
 
 .rotulo {
