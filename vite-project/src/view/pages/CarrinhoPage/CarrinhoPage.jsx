@@ -4,9 +4,11 @@ import { Botao } from '../../components/Botao/Botao.jsx';
 import { Icone } from '../../components/Icone/Icone.jsx';
 import { ItemCarrinho } from '../../components/ItemCarrinho/ItemCarrinho.jsx';
 import styles from './CarrinhoPage.module.css';
+import { useFocoNoTitulo } from '../../acessibilidade/useFocoNoTitulo.js';
 
 export function CarrinhoPage() {
   const vm = useCarrinhoViewModel();
+  const titulo = useFocoNoTitulo();
 
   return (
     <div className={styles.tela}>
@@ -15,7 +17,7 @@ export function CarrinhoPage() {
           <button type="button" className={styles.voltar} onClick={vm.voltar} aria-label="Voltar ao cardápio">
             <Icone nome="arrow_back" />
           </button>
-          <h1 className={styles.titulo}>Revisão do Pedido</h1>
+          <h1 ref={titulo} tabIndex={-1} className={styles.titulo}>Revisão do Pedido</h1>
         </div>
 
         {vm.aviso && (

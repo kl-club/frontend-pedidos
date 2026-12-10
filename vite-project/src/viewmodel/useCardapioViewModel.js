@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { ehSemConexao, MENSAGEM_SEM_CONEXAO } from '../model/api/httpClient.js';
 import {
   listarCategoriasAtivas,
   listarProdutosDoCardapio,
 } from '../model/services/cardapioService.js';
 import { comboDisponivel } from '../model/entities/combo.js';
+import { formatarMoeda } from '../model/entities/pedido.js';
 import { estaDisponivel } from '../model/entities/produto.js';
 import { listarCombosDoCardapio } from '../model/services/comboService.js';
 import { useCarrinho } from './contexts/CarrinhoContext.jsx';
@@ -25,9 +26,14 @@ export function useCardapioViewModel() {
 
   const [categorias, setCategorias] = useState(BLOCO_INICIAL);
   const [produtos, setProdutos] = useState(BLOCO_INICIAL);
-  const [categoriaSelecionadaId, setCategoriaSelecionadaId] = useState(undefined);
+  // Vindo de "Trocar Pontos" pelo menu de categorias, o cardápio abre na categoria clicada.
+  const { state: estadoDaRota } = useLocation();
+  const [categoriaSelecionadaId, setCategoriaSelecionadaId] = useState(estadoDaRota?.idCategoria);
   const [busca, setBusca] = useState('');
   const [tentativa, setTentativa] = useState(0);
+  // Último acontecimento a anunciar ao leitor de tela: troca de categoria, busca ou item adicionado.
+  // Chegando já numa categoria (vindo de "Trocar Pontos"), ela também é anunciada.
+  const [evento, setEvento] = useState(estadoDaRota?.idCategoria !== undefined ? { tipo: 'categoria' } : null);
 
   useEffect(() => {
     let cancelado = false;
@@ -86,6 +92,22 @@ export function useCardapioViewModel() {
     if (id === categoriaSelecionadaId) return;
     marcarCarregando(setProdutos);
     setCategoriaSelecionadaId(id);
+    setEvento({ tipo: 'categoria' });
+  }
+
+  function definirBusca(texto) {
+    setBusca(texto);
+    setEvento({ tipo: 'busca' });
+  }
+
+  function adicionarAoCarrinho(produto) {
+    carrinho.adicionar(produto);
+    setEvento({ tipo: 'item', nome: produto.nome });
+  }
+
+  function adicionarComboAoCarrinho(combo) {
+    carrinho.adicionarCombo(combo);
+    setEvento({ tipo: 'item', nome: combo.nome });
   }
 
   function recarregar() {
@@ -104,15 +126,28 @@ export function useCardapioViewModel() {
     (item.dados.nome ?? '').toLowerCase().includes(textoBusca)
   );
 
+  // Texto da região viva (só para leitor de tela). Muda a cada evento, então o leitor sempre o anuncia.
+  const itens = n => (n === 1 ? '1 item' : `${n} itens`);
+  let anuncio = '';
+  if (evento?.tipo === 'item') {
+    anuncio = `${evento.nome} adicionado. Sacola: ${itens(carrinho.quantidadeTotal)}, ${formatarMoeda(carrinho.valorTotal)}`;
+  } else if (evento && produtos.status === 'success') {
+    const nomeCategoria = categorias.data.find(c => c.idCategoria === categoriaSelecionadaId)?.nome ?? 'Todos';
+    anuncio = evento.tipo === 'busca' && textoBusca
+      ? `${itens(produtosFiltrados.length)} encontrados para "${busca.trim()}"`
+      : `${nomeCategoria}: ${itens(produtosFiltrados.length)}`;
+  }
+
   return {
     categorias,
     produtos: { ...produtos, data: produtosFiltrados },
     categoriaSelecionadaId,
     selecionarCategoria,
     busca,
-    definirBusca: setBusca,
-    adicionarAoCarrinho: carrinho.adicionar,
-    adicionarComboAoCarrinho: carrinho.adicionarCombo,
+    definirBusca,
+    adicionarAoCarrinho,
+    adicionarComboAoCarrinho,
+    anuncio,
     quantidadeNoCarrinho: carrinho.quantidadeTotal,
     valorTotalCarrinho: carrinho.valorTotal,
     modalidade,

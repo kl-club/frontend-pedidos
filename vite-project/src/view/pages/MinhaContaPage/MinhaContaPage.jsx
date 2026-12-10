@@ -4,6 +4,7 @@ import { Botao } from '../../components/Botao/Botao.jsx';
 import { CabecalhoTotem } from '../../components/CabecalhoTotem/CabecalhoTotem.jsx';
 import { Icone } from '../../components/Icone/Icone.jsx';
 import styles from './MinhaContaPage.module.css';
+import { useFocoNoTitulo } from '../../acessibilidade/useFocoNoTitulo.js';
 
 const CLASSE_STATUS = {
   PENDENTE: 'statusPendente',
@@ -89,10 +90,11 @@ function Historico({ vm }) {
 
 export function MinhaContaPage() {
   const vm = useMinhaContaViewModel();
+  const titulo = useFocoNoTitulo();
 
   return (
     <div className={styles.tela}>
-      <CabecalhoTotem aoVoltar={vm.voltar} rotuloVoltar="Voltar ao cardápio" icone="account_circle" titulo="Minha Conta" mostrarLogo={false}>
+      <CabecalhoTotem aoVoltar={vm.voltar} rotuloVoltar="Voltar ao cardápio" icone="account_circle" titulo="Minha Conta" refTitulo={titulo} mostrarLogo={false}>
         <span className={styles.espaco} />
         <Botao variante="discreto" onClick={vm.sair}>
           <Icone nome="logout" />

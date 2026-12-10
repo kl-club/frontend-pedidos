@@ -10,6 +10,7 @@ export function CabecalhoTotem({
   mostrarLogo = true,
   icone,
   titulo,
+  refTitulo,
   subtitulo,
   centralizado = false,
   children,
@@ -44,7 +45,7 @@ export function CabecalhoTotem({
       {voltar}
       {mostrarLogo && <LogoKlClub aoClicar={aoClicarLogo} />}
       {titulo && (
-        <h1 className={styles.titulo}>
+        <h1 ref={refTitulo} tabIndex={refTitulo ? -1 : undefined} className={styles.titulo}>
           {icone && (
             <span className={styles.iconeTitulo}>
               <Icone nome={icone} />

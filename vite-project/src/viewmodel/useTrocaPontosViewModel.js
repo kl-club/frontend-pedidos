@@ -109,6 +109,8 @@ export function useTrocaPontosViewModel() {
     quantidadeNoCarrinho: carrinho.quantidadeTotal,
     valorTotalCarrinho: carrinho.valorTotal,
     irParaCardapio: () => navigate('/totem/cardapio'),
+    // Categoria clicada no menu lateral: o cardápio abre já nela (undefined = "Todos").
+    abrirCategoria: idCategoria => navigate('/totem/cardapio', { state: { idCategoria } }),
     irParaCarrinho: () => navigate('/totem/carrinho'),
     irParaIdentificacao: () => navigate('/totem/identificacao'),
     irParaConta: () => navigate(cliente ? '/totem/conta' : '/totem/identificacao'),

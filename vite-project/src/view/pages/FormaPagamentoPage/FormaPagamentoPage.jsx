@@ -5,6 +5,7 @@ import { CabecalhoTotem } from '../../components/CabecalhoTotem/CabecalhoTotem.j
 import { Icone } from '../../components/Icone/Icone.jsx';
 import { SeloSeguro } from '../../components/SeloSeguro/SeloSeguro.jsx';
 import styles from './FormaPagamentoPage.module.css';
+import { useFocoNoTitulo } from '../../acessibilidade/useFocoNoTitulo.js';
 
 const CARTAO = {
   icone: 'credit_card',
@@ -34,6 +35,7 @@ const DETALHES_FORMA = {
 
 export function FormaPagamentoPage() {
   const vm = useFormaPagamentoViewModel();
+  const titulo = useFocoNoTitulo();
 
   return (
     <div className={styles.tela}>
@@ -48,7 +50,7 @@ export function FormaPagamentoPage() {
 
       <main className={styles.conteudo}>
         <div className={styles.cabecalhoConteudo}>
-          <h2 className={styles.titulo}>Escolha a forma de pagamento</h2>
+          <h1 ref={titulo} tabIndex={-1} className={styles.titulo}>Escolha a forma de pagamento</h1>
           <p className={styles.subtitulo}>
             Selecione como prefere pagar o seu pedido para continuar
           </p>

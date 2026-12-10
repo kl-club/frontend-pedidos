@@ -4,6 +4,7 @@ import { Icone } from '../../components/Icone/Icone.jsx';
 import { LogoKlClub } from '../../components/LogoKlClub/LogoKlClub.jsx';
 import { TecladoVirtual } from '../../components/TecladoVirtual/TecladoVirtual.jsx';
 import styles from './CadastroClientePage.module.css';
+import { useFocoNoTitulo } from '../../acessibilidade/useFocoNoTitulo.js';
 
 const CAMPOS = [
   { nome: 'nome', rotulo: 'Nome Completo', icone: 'person', placeholder: 'Seu nome e sobrenome' },
@@ -18,6 +19,7 @@ const CAMPOS = [
 
 export function CadastroClientePage() {
   const vm = useCadastroClienteViewModel();
+  const titulo = useFocoNoTitulo();
 
   return (
     <div className={styles.tela}>
@@ -35,7 +37,7 @@ export function CadastroClientePage() {
 
       <div className={styles.corpo}>
         <section className={styles.beneficios}>
-          <h1>
+          <h1 ref={titulo} tabIndex={-1}>
             Cadastre-se e aproveite o <span>KL Club</span>
           </h1>
 
