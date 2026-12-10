@@ -4,9 +4,11 @@ import { Botao } from '../../components/Botao/Botao.jsx';
 import { Icone } from '../../components/Icone/Icone.jsx';
 import { ResumoPedido } from '../../components/ResumoPedido/ResumoPedido.jsx';
 import styles from './PedidoConfirmadoPage.module.css';
+import { useFocoNoTitulo } from '../../acessibilidade/useFocoNoTitulo.js';
 
 export function PedidoConfirmadoPage() {
   const vm = usePedidoConfirmadoViewModel();
+  const titulo = useFocoNoTitulo();
   const { pedido } = vm;
 
   if (!pedido) return null;
@@ -21,7 +23,7 @@ export function PedidoConfirmadoPage() {
               <Icone nome="eco" preenchido />
             </span>
           </div>
-          <h1 className={styles.titulo}>Pedido Confirmado!</h1>
+          <h1 ref={titulo} tabIndex={-1} className={styles.titulo}>Pedido Confirmado!</h1>
 
           <div className={styles.numero}>
             <span>Número do pedido</span>

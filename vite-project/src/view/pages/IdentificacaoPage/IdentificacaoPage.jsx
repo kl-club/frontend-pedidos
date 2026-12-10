@@ -4,9 +4,11 @@ import { Icone } from '../../components/Icone/Icone.jsx';
 import { LogoKlClub } from '../../components/LogoKlClub/LogoKlClub.jsx';
 import { TecladoNumerico } from '../../components/TecladoNumerico/TecladoNumerico.jsx';
 import styles from './IdentificacaoPage.module.css';
+import { useFocoNoTitulo } from '../../acessibilidade/useFocoNoTitulo.js';
 
 export function IdentificacaoPage() {
   const vm = useIdentificacaoViewModel();
+  const titulo = useFocoNoTitulo();
 
   return (
     <div className={styles.tela}>
@@ -43,7 +45,7 @@ export function IdentificacaoPage() {
 
       <main className={styles.principal}>
         <div className={styles.cabecalho}>
-          <h1>
+          <h1 ref={titulo} tabIndex={-1}>
             <Icone nome="badge" />
             Informe seu CPF
           </h1>

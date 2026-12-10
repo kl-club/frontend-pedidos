@@ -7,6 +7,7 @@ import { CabecalhoTotem } from '../../components/CabecalhoTotem/CabecalhoTotem.j
 import { CategoriasMenu } from '../../components/CategoriasMenu/CategoriasMenu.jsx';
 import { Icone } from '../../components/Icone/Icone.jsx';
 import styles from './TrocaPontosPage.module.css';
+import { useFocoNoTitulo } from '../../acessibilidade/useFocoNoTitulo.js';
 
 function rotuloDoBotao({ recompensa, identificado }) {
   if (!identificado) return 'Identifique-se para resgatar';
@@ -49,6 +50,7 @@ function CartaoRecompensa({ recompensa, identificado, aoResgatar }) {
 
 export function TrocaPontosPage() {
   const vm = useTrocaPontosViewModel();
+  const titulo = useFocoNoTitulo();
   const carrinhoVazio = vm.quantidadeNoCarrinho === 0;
 
   return (
@@ -85,7 +87,7 @@ export function TrocaPontosPage() {
 
       <div className={styles.corpo}>
         <aside className={styles.lateral}>
-          <CategoriasMenu categorias={vm.categorias} selecionadaId={null} aoSelecionar={vm.irParaCardapio} />
+          <CategoriasMenu categorias={vm.categorias} selecionadaId={null} aoSelecionar={vm.abrirCategoria} />
 
           <div className={styles.trocarPontos}>
             <button type="button" className={styles.botaoPontos} aria-current="page">
@@ -107,7 +109,7 @@ export function TrocaPontosPage() {
               <Icone nome="emoji_events" />
             </span>
             <div className={styles.textoBanner}>
-              <h1>Resgate de Recompensas KL Club</h1>
+              <h1 ref={titulo} tabIndex={-1}>Resgate de Recompensas KL Club</h1>
               <p>
                 {vm.identificado
                   ? `Olá, ${vm.nomeCliente}! Troque seus pontos acumulados por sucos, bowls e lanches grátis.`

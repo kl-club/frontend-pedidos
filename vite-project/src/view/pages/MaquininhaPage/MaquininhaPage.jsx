@@ -6,6 +6,7 @@ import { Icone } from '../../components/Icone/Icone.jsx';
 import { ResumoPedido } from '../../components/ResumoPedido/ResumoPedido.jsx';
 import { SeloSeguro } from '../../components/SeloSeguro/SeloSeguro.jsx';
 import styles from './MaquininhaPage.module.css';
+import { useFocoNoTitulo } from '../../acessibilidade/useFocoNoTitulo.js';
 
 const FORMAS_ACEITAS = [
   { icone: 'credit_card', rotulo: 'Crédito & Débito' },
@@ -20,6 +21,7 @@ function mensagemAguardando(formaPagamento, rotuloForma) {
 
 export function MaquininhaPage() {
   const vm = useMaquininhaViewModel();
+  const titulo = useFocoNoTitulo();
   const mensagemErro = vm.etapa === 'recusado' || vm.etapa === 'falhou' ? vm.mensagemErro : null;
 
   return (
@@ -32,7 +34,7 @@ export function MaquininhaPage() {
 
       <div className={styles.corpo}>
         <section className={styles.principal}>
-          <h2 className={styles.titulo}>Pague na maquininha ao lado</h2>
+          <h1 ref={titulo} tabIndex={-1} className={styles.titulo}>Pague na maquininha ao lado</h1>
           <p className={styles.texto}>
             Aproxime seu cartão, celular ou insira o cartão no terminal ao lado para concluir seu
             pedido.

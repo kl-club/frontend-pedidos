@@ -9,9 +9,11 @@ import { ComboCard } from '../../components/ComboCard/ComboCard.jsx';
 import { Icone } from '../../components/Icone/Icone.jsx';
 import { ProdutoCard } from '../../components/ProdutoCard/ProdutoCard.jsx';
 import styles from './CardapioPage.module.css';
+import { useFocoNoTitulo } from '../../acessibilidade/useFocoNoTitulo.js';
 
 export function CardapioPage() {
   const vm = useCardapioViewModel();
+  const titulo = useFocoNoTitulo();
   const erro = vm.categorias.error ?? vm.produtos.error;
   const carrinhoVazio = vm.quantidadeNoCarrinho === 0;
 
@@ -122,9 +124,16 @@ export function CardapioPage() {
           )}
         </aside>
 
-        <main className={styles.grade} aria-live="polite">
+        <main className={styles.grade} aria-labelledby="titulo-cardapio">
+          <h1 id="titulo-cardapio" ref={titulo} tabIndex={-1} className="somente-leitor">
+            Cardápio
+          </h1>
           {renderizarProdutos()}
         </main>
+        {/* Avisos curtos para o leitor de tela: categoria, busca e item adicionado (a grade não é região viva). */}
+        <p className="somente-leitor" role="status" aria-live="polite">
+          {vm.anuncio}
+        </p>
       </div>
 
       <footer className={styles.dock}>

@@ -2,6 +2,7 @@ import { useOndeComerViewModel } from '../../../viewmodel/useOndeComerViewModel.
 import { Icone } from '../../components/Icone/Icone.jsx';
 import { LogoKlClub } from '../../components/LogoKlClub/LogoKlClub.jsx';
 import styles from './OndeComerPage.module.css';
+import { useFocoNoTitulo } from '../../acessibilidade/useFocoNoTitulo.js';
 
 const OPCOES = [
   {
@@ -26,6 +27,7 @@ const OPCOES = [
 
 export function OndeComerPage() {
   const vm = useOndeComerViewModel();
+  const titulo = useFocoNoTitulo();
   const acoes = { local: vm.comerAqui, viagem: vm.levarParaViagem };
 
   return (
@@ -37,7 +39,7 @@ export function OndeComerPage() {
         </button>
 
         <LogoKlClub />
-        <h1 className={styles.titulo}>Onde vai comer hoje?</h1>
+        <h1 ref={titulo} tabIndex={-1} className={styles.titulo}>Onde vai comer hoje?</h1>
 
         <div className={styles.opcoes}>
           {OPCOES.map(opcao => (
